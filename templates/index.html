@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Explorer</title>
+    <meta name="description" content="A modern and interactive dashboard to search, filter, and track Google Cloud BigQuery release notes and updates.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons for clean SVG icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i data-lucide="database" class="icon-db"></i>
+                    <i data-lucide="zap" class="icon-spark"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery</h1>
+                    <span>Release Hub</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-item active" id="nav-all">
+                    <i data-lucide="layout-grid"></i>
+                    <span>All Updates</span>
+                </button>
+                <button class="nav-item" id="nav-features">
+                    <i data-lucide="sparkles"></i>
+                    <span>Features</span>
+                </button>
+                <button class="nav-item" id="nav-issues">
+                    <i data-lucide="alert-circle"></i>
+                    <span>Issues</span>
+                </button>
+                <button class="nav-item" id="nav-deprecations">
+                    <i data-lucide="alert-triangle"></i>
+                    <span>Deprecations</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="theme-toggle-btn" class="theme-toggle" aria-label="Toggle light/dark theme">
+                    <i data-lucide="sun" class="sun-icon"></i>
+                    <i data-lucide="moon" class="moon-icon"></i>
+                    <span>Switch Theme</span>
+                </button>
+                <div class="system-status">
+                    <span class="status-indicator online"></span>
+                    <span>Connected to Feed</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Dashboard Bar -->
+            <header class="top-bar">
+                <div class="search-wrapper">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search updates, keywords, features..." aria-label="Search release notes">
+                    <button id="clear-search" class="clear-search-btn" style="display: none;">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div class="action-wrapper">
+                    <button id="refresh-btn" class="btn-refresh" title="Refresh Release Notes">
+                        <i data-lucide="rotate-cw"></i>
+                        <span>Sync Notes</span>
+                    </button>
+                    <a href="https://cloud.google.com/bigquery/docs/release-notes" target="_blank" class="btn-docs" rel="noopener noreferrer">
+                        <span>Official Docs</span>
+                        <i data-lucide="external-link"></i>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Dashboard Stats & Highlights -->
+            <section class="dashboard-header">
+                <div class="welcome-text">
+                    <h2>Release Feed & Analytics</h2>
+                    <p>Track latest developments, patches, and enhancements for Google Cloud BigQuery.</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card" id="stat-total">
+                        <div class="stat-icon-wrapper blue">
+                            <i data-lucide="calendar"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value">-</span>
+                            <span class="stat-label">Total Update Days</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="stat-features">
+                        <div class="stat-icon-wrapper green">
+                            <i data-lucide="sparkles"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value">-</span>
+                            <span class="stat-label">Features Released</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="stat-issues">
+                        <div class="stat-icon-wrapper red">
+                            <i data-lucide="alert-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value">-</span>
+                            <span class="stat-label">Issues Flagged</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="stat-deprecations">
+                        <div class="stat-icon-wrapper orange">
+                            <i data-lucide="alert-triangle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value">-</span>
+                            <span class="stat-label">Deprecations</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Filters & Active Filters Bar -->
+            <section class="filter-bar">
+                <div class="active-filters" id="active-filters-container">
+                    <!-- Dynamic active filter tags will go here -->
+                </div>
+                <div class="feed-info">
+                    <i data-lucide="clock"></i>
+                    <span id="feed-last-updated">Last checked: Just now</span>
+                </div>
+            </section>
+
+            <!-- Timeline/Release Feed List -->
+            <section class="feed-section">
+                <!-- Loading Skeleton -->
+                <div id="feed-loading" class="skeleton-container">
+                    <div class="skeleton-card">
+                        <div class="skeleton-header"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                    </div>
+                    <div class="skeleton-card">
+                        <div class="skeleton-header"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                    </div>
+                    <div class="skeleton-card">
+                        <div class="skeleton-header"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="feed-empty" class="empty-state" style="display: none;">
+                    <div class="empty-icon-wrapper">
+                        <i data-lucide="search-code"></i>
+                    </div>
+                    <h3>No matching release notes found</h3>
+                    <p>Try refining your search query or choosing a different filter category.</p>
+                    <button id="reset-filters-btn" class="btn-primary">Reset Filters</button>
+                </div>
+
+                <!-- Actual Feed Timeline -->
+                <div id="feed-timeline" class="timeline-container" style="display: none;">
+                    <!-- Timelines / Cards are injected dynamically here -->
+                </div>
+    <!-- Twitter Composer Modal -->
+    <div id="composer-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Share to Twitter / X</h3>
+                <button id="close-modal-btn" class="btn-close-modal" aria-label="Close modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <i data-lucide="user"></i>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">GCP Developer Hub</span>
+                        <span class="user-handle">@gcp_developer</span>
+                    </div>
+                </div>
+                
+                <textarea id="composer-textarea" rows="4" placeholder="What's happening?"></textarea>
+                
+                <!-- Link Preview Card -->
+                <div class="link-preview-card">
+                    <div class="preview-media">
+                        <i data-lucide="database"></i>
+                    </div>
+                    <div class="preview-details">
+                        <span class="preview-domain">cloud.google.com</span>
+                        <h4 class="preview-title">BigQuery Release Notes</h4>
+                        <p class="preview-description">Track latest developments, patches, and enhancements for Google Cloud BigQuery.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="char-counter-wrapper">
+                    <span id="char-counter">0 / 280</span>
+                </div>
+                <button id="post-tweet-btn" class="btn-post-tweet">
+                    <i data-lucide="send"></i>
+                    <span>Post</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast-notification">
+        <i data-lucide="info" class="toast-icon"></i>
+        <span id="toast-message">Copied link to clipboard!</span>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
